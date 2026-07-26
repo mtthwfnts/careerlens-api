@@ -1,0 +1,75 @@
+# CareerLens local development configuration.
+# Environment variables override these defaults without requiring code changes.
+
+spring:
+  application:
+    name: careerlens-api
+
+  datasource:
+    # PostgreSQL JDBC URL assembled from environment variables with local defaults.
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:careerlens}
+    username: ${DB_USERNAME:careerlens}
+    password: ${DB_PASSWORD:careerlens}
+    driver-class-name: org.postgresql.Driver
+
+    hikari:
+      # Small local-development pool. Tune these values separately for production load.
+      pool-name: CareerLensHikariPool
+      maximum-pool-size: ${DB_HIKARI_MAX_POOL_SIZE:10}
+      minimum-idle: ${DB_HIKARI_MIN_IDLE:2}
+      connection-timeout: ${DB_HIKARI_CONNECTION_TIMEOUT:30000}
+      idle-timeout: ${DB_HIKARI_IDLE_TIMEOUT:600000}
+      max-lifetime: ${DB_HIKARI_MAX_LIFETIME:1800000}
+
+  jpa:
+    # Useful during development; production should rely on structured logging/metrics instead.
+    show-sql: true
+    open-in-view: false
+    hibernate:
+      # Flyway owns schema changes; Hibernate validates mappings against the database.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  info:
+    env:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      # Development setting to confirm database health from the Actuator response.
+      show-details: ${ACTUATOR_HEALTH_SHOW_DETAILS:always}
+      probes:
+        enabled: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: CareerLens backend API
+    version: 0.0.1
+
+logging:
+  level:
+    root: INFO
+    com.careerlens.careerlens_api: INFO
+    org.springframework.security: INFO
+    org.flywaydb: INFO
